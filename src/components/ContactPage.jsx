@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Check, Copy, Mail } from "lucide-react";
 import { profile } from "../data/site";
+import ContactFlight from "./ContactFlight";
 import "../field-pages.css";
 
 function ContactEmail() {
@@ -55,7 +56,7 @@ function ContactEmail() {
   );
 }
 
-export default function ContactPage() {
+export default function ContactPage({ paused = false }) {
   return (
     <section id="contact" className="contact-page" aria-labelledby="contact-heading">
       <div className="river-light" aria-hidden="true">
@@ -100,6 +101,7 @@ export default function ContactPage() {
           <p className="contact-page__support">{profile.support}</p>
         </div>
       </div>
+      <ContactFlight paused={paused} />
     </section>
   );
 }

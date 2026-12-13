@@ -263,7 +263,7 @@
   z-index: -1;
   inset: 0;
   pointer-events: none;
-  background: url("/assets/atlas/river.webp") right center / auto 100% no-repeat;
+  background: url("/assets/atlas/kingfisher-river.webp") right center / auto 100% no-repeat;
   mask-image: linear-gradient(90deg, transparent 23%, #0002 37%, #0004 47%, #000 68%);
 }
 .river-light {
@@ -309,6 +309,80 @@
   }
   to {
     opacity: 0.8;
+  }
+}
+
+.contact-flight {
+  position: absolute;
+  inset: 0 0 0 53.5%;
+  max-height: calc(100svh - var(--nav-h));
+  container-type: size;
+}
+.flight-reflection {
+  position: absolute;
+  top: 60%;
+  left: 0;
+  width: 100%;
+  height: 40%;
+  pointer-events: none;
+  mask-image: linear-gradient(transparent, black 22%, black 68%, transparent 98%);
+}
+.letter-bird {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: min(59%, 68cqh, 480px);
+  aspect-ratio: 2;
+  transform: translate(-50%, -50%);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.letter-bird canvas,
+.letter-bird img {
+  position: absolute;
+  width: calc(100% * 2200 / 1536);
+  max-width: none;
+  height: auto;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+.letter-bird[data-ready] img {
+  visibility: hidden;
+}
+.letter-bird span {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  width: max-content;
+  transform: translateX(-50%);
+  padding: 7px 13px;
+  border-radius: 20px;
+  font: 500 0.875rem/1.35 var(--sans);
+  color: #fffdf5;
+  background: #234d40;
+  box-shadow: 0 4px 15px #4c341732;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.18s;
+}
+.letter-bird:focus-visible {
+  outline: none;
+}
+.letter-bird:focus-visible span {
+  opacity: 1;
+  outline: 2px solid #fff9ec;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 5px #234d40;
+}
+@media (hover: hover) {
+  .letter-bird:hover span {
+    pointer-events: auto;
+    opacity: 1;
   }
 }
 
@@ -440,6 +514,17 @@
     mask-image: linear-gradient(180deg, #000 57%, transparent);
     mask-composite: add;
   }
+  .flight-reflection {
+    display: none;
+  }
+  .letter-bird span {
+    font-size: 0.75rem;
+    padding: 5px 10px;
+  }
+  .contact-flight {
+    left: max(35%, 122px);
+    height: clamp(158px, 49vw, 246px);
+  }
   .river-light {
     left: 32%;
   }
@@ -473,5 +558,10 @@
   }
   .contact-page {
     align-items: start;
+  }
+}
+@media (max-width: 310px) {
+  .view-contact .brand-home {
+    font-size: 5.3vw;
   }
 }
