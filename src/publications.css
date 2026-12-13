@@ -10,8 +10,11 @@
   background: var(--savanna-paper);
 }
 .publication-page .pub-scene {
+  --herd-size: min(31.5vw, 64svh, 650px);
+  --herd-bottom: calc(var(--landscape-height) * 0.05);
+  --sky-height: max(var(--landscape-height), 56.29vw, var(--herd-size) * 1.74);
   position: sticky;
-  z-index: -1;
+  z-index: 0;
   top: var(--nav-h, 70px);
   height: var(--landscape-height);
   margin-bottom: calc(-1 * var(--landscape-height));
@@ -21,58 +24,40 @@
 }
 .pub-daybreak {
   position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: 86% 58%;
-}
-.pub-walker {
-  position: absolute;
-  width: min(23.5vw, 40vh, 410px);
-  aspect-ratio: 820/628;
+  /* The painted horizon lies 36% up the landscape. Don't crop it below the calf. */
+  bottom: min(
+    0px,
+    max(
+      (var(--landscape-height) - var(--sky-height)) * 0.42,
+      var(--herd-bottom) + var(--herd-size) * 0.55 - var(--sky-height) * 0.36
+    )
+  );
   left: 0;
-  bottom: 12%;
-  transform: translateX(75.5vw);
-  opacity: 0.94;
-  filter: drop-shadow(0 3px 2px #783d1642);
+  width: 100%;
+  height: var(--sky-height);
+  object-fit: cover;
+  object-position: 86% center;
 }
-.pub-zebra,
-.pub-zebra-fallback {
-  transform: scaleX(-1);
+.pub-herd {
   position: absolute;
+  z-index: 1;
+  width: var(--herd-size);
+  aspect-ratio: 1;
+  right: 0;
+  bottom: var(--herd-bottom);
+  pointer-events: none;
+}
+.pub-herd img,
+.pub-herd canvas {
+  position: absolute;
+}
+.pub-herd canvas {
   inset: 0;
   width: 100%;
   height: 100%;
 }
-.pub-zebra {
-  opacity: 0;
-}
-.pub-walker[data-ready="true"] .pub-zebra {
-  opacity: 1;
-}
-.pub-walker[data-ready="true"] .pub-zebra-fallback {
+.pub-herd[data-ready="true"] img {
   visibility: hidden;
-}
-.pub-zebra-fallback {
-  overflow: hidden;
-}
-.pub-zebra-fallback img {
-  position: absolute;
-  width: 234.512%;
-  max-width: none;
-  height: auto;
-  left: -104.756%;
-  top: -20.54%;
-}
-.pub-zebra-shadow {
-  position: absolute;
-  bottom: 4.8%;
-  height: 4.4%;
-  left: 10%;
-  width: 69%;
-  border-radius: 50%;
-  background: radial-gradient(ellipse, #765e3a52, transparent 72%);
 }
 .publication-page .pub-scene::after {
   content: "";
@@ -89,6 +74,7 @@
 }
 .publication-page .pub-content {
   position: relative;
+  z-index: 1;
   padding-block: clamp(48px, 5vw, 88px) clamp(70px, 8vw, 128px);
 }
 .pub-heading {
@@ -289,8 +275,9 @@
   .pub-daybreak {
     object-position: 89% 65%;
   }
-  .pub-walker {
-    bottom: 17%;
+  .publication-page .pub-scene {
+    --herd-size: min(28vw, 58svh);
+    --herd-bottom: calc(var(--landscape-height) * 0.12);
   }
   .publication-page .pub-scene::after {
     background: linear-gradient(
@@ -313,7 +300,7 @@
     margin-bottom: 16px;
   }
   .publication-page .pub-heading h1 {
-    font-size: clamp(3rem, 12.9vw, 5.25rem);
+    font-size: clamp(2.25rem, 12.6vw, 5.25rem);
   }
   .pub-index {
     width: 100%;
@@ -348,14 +335,11 @@
     padding-right: 0;
   }
   .pub-daybreak {
-    object-position: 99% 64%;
-  }
-  .pub-walker {
-    width: clamp(104px, 33vw, 172px);
-    bottom: 9%;
-    transform: translateX(64vw);
+    object-position: 94% 92%;
   }
   .publication-page .pub-scene {
+    --herd-size: min(42vw, 222px);
+    --herd-bottom: calc(var(--landscape-height) * 0.04);
     --landscape-height: clamp(164px, 42vw, 242px);
     position: relative;
     top: 0;
