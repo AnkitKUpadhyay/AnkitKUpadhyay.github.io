@@ -58,14 +58,33 @@ function ContactEmail() {
 export default function ContactPage() {
   return (
     <section id="contact" className="contact-page" aria-labelledby="contact-heading">
+      <div className="river-light" aria-hidden="true">
+        {Array.from({ length: 17 }, (_, i) => (
+          <i
+            key={i}
+            style={{
+              left: ((i * 37) % 100) + "%",
+              top: ((i * 17) % 82) + "%",
+              animationDelay: -i * 1.37 + "s",
+              animationDuration: 6 + (i % 7) + "s",
+            }}
+          />
+        ))}
+      </div>
       <div className="wrap contact-page__spread">
-        <div className="contact-page__portrait">
-          <img src="/assets/headshot.jpeg" width="1894" height="2048" alt="Ankit Upadhyay" />
-        </div>
         <div className="contact-page__copy">
-          <h1 id="contact-heading">
-            Get in <em>touch.</em>
-          </h1>
+          <div className="contact-page__identity">
+            <img
+              className="contact-page__portrait"
+              src="/assets/ankit-portrait.webp"
+              width="480"
+              height="560"
+              alt="Ankit Upadhyay"
+            />
+            <h1 id="contact-heading">
+              Get in <em>touch.</em>
+            </h1>
+          </div>
           <p className="contact-page__lead">
             Always glad to connect on wildlife computer vision, foundation models, research
             collaborations, and internships.

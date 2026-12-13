@@ -246,11 +246,12 @@ export default function SavannaScene({ paused }) {
       ctx.clearRect(0, 0, STAGE.width, STAGE.height);
       const cycle = elapsed / 2.65;
       paintZebra(ctx, rig, cycle, elapsed);
-      // Wrap well beyond the field edges. The pale reading margin veils the distant approach.
-      const span = viewport + cssWidth * 1.7;
-      const start = viewport * (viewport < 720 ? 0.51 : 0.71);
-      const offset = (start - distance + cssWidth * 1.2) % span;
-      const x = ((offset + span) % span) - cssWidth * 1.2;
+      // Re-enter from the right once the entire animal is behind the opaque reading margin.
+      const narrow = viewport <= 720;
+      const start = viewport * (narrow ? 0.64 : 0.755);
+      const edge = viewport * (narrow ? 0.46 : 0.6) - cssWidth;
+      const span = viewport - edge;
+      const x = viewport - ((viewport - start + distance) % span);
       animal.style.transform = `translate3d(${x}px,0,0)`;
     }
     function tick(now) {
@@ -308,10 +309,10 @@ export default function SavannaScene({ paused }) {
     <div className="pub-scene" ref={scene} aria-hidden="true">
       <img
         className="pub-daybreak"
-        src="/assets/atlas/daybreak.webp"
+        src="/assets/atlas/acacia.webp"
         alt=""
-        width="1536"
-        height="1024"
+        width="1672"
+        height="941"
       />
       <div className="pub-walker" ref={track}>
         <div className="pub-zebra-shadow" />

@@ -20,8 +20,9 @@ const skinFragment = `
   varying vec2 texCoord;
   varying float light;
   void main() {
-    vec3 color=texture2D(skin,texCoord).rgb * light;
-    gl_FragColor=vec4(mix(color,vec3(.055,.195,.219),haze),1.);
+    vec3 color = texture2D(skin,texCoord).rgb * vec3(.91, 1., 1.09) * light;
+    color += vec3(.07, .23, .29) * max(0., light - .85);
+    gl_FragColor = vec4(mix(color, vec3(.012, .228, .345), haze), 1.);
   }`;
 
 function hardware(gl, shape, skin) {
@@ -164,10 +165,12 @@ function software(canvas, shape, skin) {
             );
             const k = 4 * (tu + tv * textureWidth),
               q = 4 * i,
-              light = (a * points[A + 3] + b * points[B + 3] + c * points[C + 3]) * (1 - haze);
-            pixel[q] = tex[k] * light + 14 * haze;
-            pixel[q + 1] = tex[k + 1] * light + 50 * haze;
-            pixel[q + 2] = tex[k + 2] * light + 56 * haze;
+              illumination = a * points[A + 3] + b * points[B + 3] + c * points[C + 3],
+              light = illumination * (1 - haze),
+              glint = Math.max(0, illumination - 0.85) * (1 - haze);
+            pixel[q] = tex[k] * 0.91 * light + 18 * glint + 3 * haze;
+            pixel[q + 1] = tex[k + 1] * light + 59 * glint + 58 * haze;
+            pixel[q + 2] = tex[k + 2] * 1.09 * light + 74 * glint + 88 * haze;
             pixel[q + 3] = 255;
           }
         }
@@ -178,7 +181,37 @@ function software(canvas, shape, skin) {
   };
 }
 
-function pose(shape, points, seconds, width, height, pointerX, pointerY) {
+// Sample a traveling wave as headings along the spine. Integrating equal lengths
+// lets the tail swing without stretching the markings or distorting the fins.
+const joints = 64;
+const segment = 2.43 / joints;
+function swim(spine, seconds) {
+  const phase = seconds * 2.53 + 0.34 * Math.sin(seconds * 0.83);
+  const stroke = 0.75 + 0.12 * Math.cos(seconds * 0.42);
+  let x = 1.14,
+    z = 0;
+  for (let i = 0; i <= joints; i++) {
+    const s = i / joints;
+    const angle = 0.15 * (s - 0.3) + (0.022 + stroke * s * s) * Math.sin(phase - 5.6 * s);
+    const dx = Math.cos(angle),
+      dz = Math.sin(angle);
+    const j = i * 4;
+    spine[j] = x;
+    spine[j + 1] = z;
+    spine[j + 2] = dx;
+    spine[j + 3] = dz;
+    x -= dx * segment;
+    z -= dz * segment;
+  }
+}
+
+// Ease the camera into a turn just before the extremities reach the frame.
+function edgePressure(extent) {
+  const distance = extent - 0.948;
+  return (distance + Math.sqrt(distance * distance + 0.004)) / 2;
+}
+
+function pose(shape, points, spine, seconds, width, height, pointerX, pointerY) {
   const course = sharkCourse(seconds);
   const yaw = course.yaw + pointerX * 0.095,
     pitch = course.pitch - pointerY * 0.07;
@@ -203,23 +236,23 @@ function pose(shape, points, seconds, width, height, pointerX, pointerY) {
     S * Q * T + C * B,
   ];
   const scale = Math.min(width * 0.319, height * 0.55) * (0.655 + 0.39 * course.depth);
-  const phase = seconds * 2.78 + 0.24 * Math.sin(seconds * 0.83);
-  let lastX = NaN,
-    bend = 0,
-    derivative = 0;
+  swim(spine, seconds);
+  const sunX = 3.6 * course.x - 0.09 * seconds;
+  const sunZ = 1.8 * course.depth + 0.06 * seconds;
+  const trim = 0.1 * Math.sin(1.3 * seconds) - 0.24 * pitch;
+  const v = shape.vertices;
   for (let i = 0, j = 0; i < shape.vertices.length; i += 8, j += 4) {
-    const v = shape.vertices;
-    const x = v[i];
-    if (x !== lastX) {
-      const s = Math.max(0, Math.min(1.1, (1.14 - x) / 2.26));
-      const power = s * s * s,
-        wave = phase - 6 * s;
-      bend = 0.29 * power * Math.sin(wave);
-      derivative = (-0.29 * (3 * s * s * Math.sin(wave) - 6 * power * Math.cos(wave))) / 2.26;
-      lastX = x;
-    }
-    const bodyY = v[i + 1],
-      bodyZ = v[i + 2] + bend;
+    const axis = Math.max(0, (1.14 - v[i]) / segment);
+    const bone = Math.min(joints - 1, Math.floor(axis));
+    const k = 4 * bone,
+      t = axis - bone;
+    const dx = spine[k + 2] + t * (spine[k + 6] - spine[k + 2]);
+    const dz = spine[k + 3] + t * (spine[k + 7] - spine[k + 3]);
+    const x = spine[k] - t * segment * spine[k + 2] - dz * v[i + 2];
+    // Only the pectoral tips extend beyond the widest section of the torso.
+    const span = Math.max(0, Math.abs(v[i + 2]) - 0.34);
+    const bodyY = v[i + 1] + span * span * trim,
+      bodyZ = spine[k + 1] - t * segment * spine[k + 3] + dx * v[i + 2];
     const X = transform[0] * x + transform[3] * bodyY + transform[6] * bodyZ;
     const Y = transform[1] * x + transform[4] * bodyY + transform[7] * bodyZ;
     const Z = transform[2] * x + transform[5] * bodyY + transform[8] * bodyZ;
@@ -229,16 +262,26 @@ function pose(shape, points, seconds, width, height, pointerX, pointerY) {
     points[j] = 2 * (course.x - 0.5 + (X * perspective * scale) / width);
     points[j + 1] = 2 * (0.5 - course.y - (screenY * perspective * scale) / height);
     points[j + 2] = -near * 0.43;
-    const nx = v[i + 3] - derivative * v[i + 5],
-      ny = v[i + 4],
-      nz = v[i + 5];
+    const ny = v[i + 4];
+    const normalZ = v[i + 5] - 2 * span * trim * Math.sign(v[i + 2]) * ny;
+    const nx = dx * v[i + 3] - dz * normalZ,
+      nz = dz * v[i + 3] + dx * normalZ;
     const wx = transform[0] * nx + transform[3] * ny + transform[6] * nz;
     const wy = transform[1] * nx + transform[4] * ny + transform[7] * nz;
     const wz = transform[2] * nx + transform[5] * ny + transform[8] * nz;
     const unit = 1 / (Math.sqrt(nx * nx + ny * ny + nz * nz) || 1);
-    const lit = Math.max(0, (-0.27 * wx + 0.79 * wy + 0.49 * wz) * unit);
-    const glint = Math.max(0, Math.min(1, (-0.15 * wx + 0.63 * wy + 0.75 * wz) * unit));
-    points[j + 3] = 0.68 + 0.39 * lit + 0.14 * Math.pow(glint, 12);
+    const lit = Math.max(0, (0.38 * wx + 0.91 * wy - 0.14 * wz) * unit);
+    const glint = Math.max(0, (0.26 * wx + 0.84 * wy + 0.47 * wz) * unit);
+    // Trace the sun ray to the surface so focused light slides over the animal
+    // as it turns. Only the faces pointed toward the surface catch the light.
+    const u = sunX + X - 0.42 * Y,
+      w = sunZ + Z + 0.15 * Y;
+    const ripple =
+      Math.sin(13 * u + 7 * w) +
+      Math.sin(12 * w - 5 * u) +
+      0.54 * Math.cos(9 * u - 16 * w + 0.82 * seconds);
+    const caustic = (0.32 * lit) / (1 + 12 * ripple * ripple);
+    points[j + 3] = 0.62 + 0.43 * lit + 0.23 * Math.pow(glint, 12) + caustic;
   }
   // Keep the entire silhouette in view, including the swept tail on near passes.
   let left = 1,
@@ -251,15 +294,13 @@ function pose(shape, points, seconds, width, height, pointerX, pointerY) {
     bottom = Math.min(bottom, points[j + 1]);
     top = Math.max(top, points[j + 1]);
   }
-  const pad = 0.052,
-    dx = Math.max(0, -1 + pad - left) - Math.max(0, right - 1 + pad);
-  const dy = Math.max(0, -1 + pad - bottom) - Math.max(0, top - 1 + pad);
-  if (dx || dy)
-    for (let j = 0; j < points.length; j += 4) {
-      points[j] += dx;
-      points[j + 1] += dy;
-    }
-  return 0.035 + (1 - course.depth) * 0.22;
+  const dx = edgePressure(-left) - edgePressure(right);
+  const dy = edgePressure(-bottom) - edgePressure(top);
+  for (let j = 0; j < points.length; j += 4) {
+    points[j] += dx;
+    points[j + 1] += dy;
+  }
+  return 0.04 + (1 - course.depth) * 0.32;
 }
 
 export default function WhaleShark({ paused, className }) {
@@ -289,6 +330,7 @@ export default function WhaleShark({ paused, className }) {
       targetX = 0,
       targetY = 0;
     const material = new Image();
+    const spine = new Float32Array((joints + 1) * 4);
     let materialRequested = false,
       materialReady = false;
     const pointer = matchMedia("(pointer:fine) and (hover:hover)");
@@ -298,7 +340,7 @@ export default function WhaleShark({ paused, className }) {
       pointerX += (targetX - pointerX) * ease;
       pointerY += (targetY - pointerY) * ease;
       const { width, height } = canvas;
-      const haze = pose(shape, points, elapsed, width, height, pointerX, pointerY);
+      const haze = pose(shape, points, spine, elapsed, width, height, pointerX, pointerY);
       renderer.draw(points, width, height, haze);
       if (first) {
         first = false;

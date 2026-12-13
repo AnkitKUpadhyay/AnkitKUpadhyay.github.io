@@ -48,6 +48,15 @@
   legacyLink();
   window.addEventListener("hashchange", legacyLink);
 
+  function bubbleBounds(bubble) {
+    const rect = (bubble.querySelector(".portal-glass") || bubble).getBoundingClientRect();
+    return {
+      x: rect.left + rect.width / 2,
+      y: rect.top + rect.height / 2,
+      r: rect.width / 2,
+    };
+  }
+
   document.addEventListener("click", (event) => {
     const bubble = event.target.closest?.("a[data-bubble]");
     if (
@@ -60,12 +69,9 @@
       event.altKey
     )
       return;
-    const rect = bubble.getBoundingClientRect();
     const origin = {
       path: bubble.pathname,
-      x: rect.left + rect.width / 2,
-      y: rect.top + rect.height / 2,
-      r: rect.width / 2,
+      ...bubbleBounds(bubble),
       time: Date.now(),
     };
     try {
@@ -86,13 +92,25 @@
       return;
     }
     try {
-      const origin = JSON.parse(sessionStorage.getItem(portalKey));
+      let origin = JSON.parse(sessionStorage.getItem(portalKey));
       sessionStorage.removeItem(portalKey);
-      if (!origin || origin.path !== location.pathname || Date.now() - origin.time > 10000) return;
+      // On a return trip use the badge's current size, including after a phone rotation.
+      const previous = window.navigation?.activation?.from?.url;
+      const target =
+        previous &&
+        [...document.querySelectorAll("a[data-bubble]")].find(
+          (link) => link.pathname === new URL(previous).pathname,
+        );
+      if (target) {
+        origin = bubbleBounds(target);
+        if (origin.y < 0 || origin.y > innerHeight) return;
+      } else if (!origin || origin.path !== location.pathname || Date.now() - origin.time > 10000)
+        return;
       root.style.setProperty("--portal-origin", origin.x + "px " + origin.y + "px");
       root.style.setProperty("--portal-radius", origin.r + "px");
-      root.classList.add("through-bubble");
-      const clearOrigin = () => root.classList.remove("through-bubble");
+      const direction = target ? "return-to-bubble" : "through-bubble";
+      root.classList.add(direction);
+      const clearOrigin = () => root.classList.remove(direction);
       transition.finished.then(clearOrigin, clearOrigin);
     } catch {
       /* Storage is optional for navigation. */

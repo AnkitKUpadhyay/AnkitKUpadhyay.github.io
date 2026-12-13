@@ -3,7 +3,9 @@
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  min-height: calc(100svh - var(--nav-h));
+  min-height: calc(100svh - var(--nav-h) - 59px);
+  display: grid;
+  align-items: center;
   color: #f5f2e4;
   background: #082f39;
 }
@@ -14,14 +16,14 @@
   overflow: hidden;
   pointer-events: none;
   background:
-    linear-gradient(0deg, #052e3382, transparent 57%),
+    linear-gradient(0deg, #052e33ae, transparent 36%),
     linear-gradient(
       90deg,
-      #072c32ef 2%,
-      #082f34e8 26%,
-      #0b3239c9 48%,
-      #0a3c3a7d 66%,
-      #063b3b40 86%
+      #042832f5 2%,
+      #052b34e8 26%,
+      #0b3239e0 48%,
+      #0a3c3a80 61%,
+      #063b3b03 86%
     ),
     url("/assets/atlas/seagrass-shelf.webp") right center / cover no-repeat;
 }
@@ -58,15 +60,20 @@
 }
 .tidal-news__turtle {
   position: absolute;
-  width: clamp(245px, 30vw, 520px);
+  width: clamp(245px, 32vw, 545px);
   aspect-ratio: 1;
   right: max(calc((100vw - 1600px) / 2), 3.8%);
-  top: clamp(92px, 13vh, 170px);
+  top: clamp(68px, 12vh, 175px);
   filter: drop-shadow(0 6px 10px #12362385);
+}
+.tidal-news .water-bubbles {
+  inset: 0 0 0 65%;
+  z-index: 1;
+  overflow: hidden;
 }
 .tidal-news__sheet {
   position: relative;
-  padding-block: clamp(52px, 7vw, 110px) clamp(62px, 7.7vw, 135px);
+  padding-block: clamp(44px, 4.6vw, 88px) clamp(52px, 5vw, 96px);
 }
 .tidal-news h1 {
   margin: 0;
@@ -79,8 +86,8 @@
   font-weight: 400;
 }
 .tidal-news__index {
-  width: min(60%, 750px);
-  margin-top: clamp(34px, 4.3vw, 72px);
+  width: min(59%, 800px);
+  margin-top: clamp(34px, 3.2vw, 58px);
   border-top: 1px solid #a6d2c46b;
 }
 .tidal-news__entry {
@@ -100,24 +107,27 @@
 }
 .tidal-news__entry-title {
   display: grid;
-  gap: 6px;
+  gap: 10px;
   min-width: 0;
 }
 .tidal-news__entry time {
-  font: 400 0.8rem/1.4 var(--mono);
-  letter-spacing: 0.07em;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font: 600 0.8rem/1.4 var(--sans);
+  letter-spacing: 0.11em;
   text-transform: uppercase;
-  color: #acd3c9;
+  color: #abe8d9;
 }
 .tidal-news__entry-title > span {
-  font: 400 clamp(1.65rem, 2.5vw, 2.65rem) / 1.07 var(--serif);
-  letter-spacing: -0.015em;
+  font: 400 clamp(1.65rem, 2.5vw, 2.65rem) / 1.13 var(--serif);
   text-wrap: pretty;
 }
 .tidal-news__entry summary > svg {
   box-sizing: content-box;
   flex-shrink: 0;
-  color: #d0ded1;
+  background: #082f37aa;
+  color: #f1fff5;
   border: 1px solid #82ada574;
   border-radius: 50%;
   padding: 7px;
@@ -127,6 +137,9 @@
 }
 .tidal-news__entry[open] summary > svg {
   transform: rotate(45deg);
+  color: #062e33;
+  background: #b5e8d9;
+  border-color: #b5e8d9;
 }
 .tidal-news__entry summary:hover .tidal-news__entry-title > span {
   color: #ffe0ab;
@@ -162,32 +175,48 @@
     width: min(70%, 580px);
   }
   .tidal-news__turtle {
-    right: -2%;
+    right: 0;
     top: 4%;
     width: clamp(175px, 30vw, 245px);
   }
+  .tidal-news .water-bubbles {
+    left: 73%;
+  }
+  .tidal-news__seascape::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, transparent 24%, #002731a6 63%, transparent 85%);
+  }
 }
 @media (max-width: 640px) {
+  .tidal-news .water-bubbles {
+    inset: 0 0 auto 62%;
+    height: min(165px, 44vw);
+  }
+  .tidal-news__seascape::after {
+    content: none;
+  }
   .tidal-news__sheet {
-    padding-top: 52px;
+    padding-top: 62px;
     padding-bottom: 55px;
   }
   .tidal-news h1 {
-    font-size: clamp(3.6rem, 12vw, 5rem);
+    font-size: clamp(3.4rem, 14vw, 5rem);
   }
   .tidal-news__index {
     width: 100%;
     position: relative;
-    margin-top: clamp(70px, 16vw, 105px);
+    margin-top: clamp(62px, 16vw, 100px);
   }
   .tidal-news__turtle {
-    top: 4px;
-    right: 0;
-    width: clamp(120px, 36vw, 185px);
+    top: 14px;
+    right: 1%;
+    width: clamp(120px, 38vw, 195px);
   }
   .tidal-news__seascape {
     background:
-      linear-gradient(180deg, #082c3138 8%, #082d32bd 25%, #082b30d9 83%, #083237a6),
+      linear-gradient(180deg, #082c3100 8%, #082d32ac 25%, #082b30d9 73%, #08323777),
       linear-gradient(90deg, #082c32ab 8%, #0b323958 68%, #063b3b26),
       url("/assets/atlas/seagrass-shelf.webp") 70% top / cover no-repeat;
   }
@@ -202,6 +231,9 @@
   }
   .tidal-news__entry-body {
     font-size: 1rem;
+  }
+  .tidal-news {
+    align-items: start;
   }
 }
 @media (max-width: 350px) {
@@ -220,65 +252,104 @@
   isolation: isolate;
   position: relative;
   min-height: calc(100svh - var(--nav-h) - 59px);
-  color: #223c35;
-  background: linear-gradient(130deg, #e8ecdf, #f5f3e9 69%);
+  overflow: hidden;
+  color: #19382f;
+  background: #faf4e8;
 }
 
 .contact-page::before {
   content: "";
   position: absolute;
   z-index: -1;
-  inset: 0 44% 0 0;
+  inset: 0;
   pointer-events: none;
-  background: url("/assets/atlas/troy-map.webp") 40% 48% / cover;
-  mix-blend-mode: multiply;
-  opacity: 0.26;
-  mask-image: linear-gradient(90deg, #000 0%, #000c 45%, transparent 100%);
+  background: url("/assets/atlas/river.webp") right center / auto 100% no-repeat;
+  mask-image: linear-gradient(90deg, transparent 23%, #0002 37%, #0004 47%, #000 68%);
+}
+.river-light {
+  position: absolute;
+  pointer-events: none;
+  z-index: -1;
+  inset: 0 0 0 56%;
+  overflow: hidden;
+}
+.river-light::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at 34% 13%, #ffe9946b, transparent 43%);
+  animation: canopy 7s ease-in-out alternate infinite;
+}
+.river-light i {
+  position: absolute;
+  width: 3px;
+  aspect-ratio: 1;
+  background: #fffbd1;
+  border-radius: 50%;
+  box-shadow: 0 0 7px 1px #ffd265;
+  animation: pollen ease-in-out infinite;
+}
+@keyframes pollen {
+  0% {
+    opacity: 0;
+    transform: translate(-22px, 33px);
+  }
+  45% {
+    opacity: 0.95;
+    transform: translate(0, -7px);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(32px, -38px);
+  }
+}
+@keyframes canopy {
+  from {
+    opacity: 0.18;
+  }
+  to {
+    opacity: 0.8;
+  }
 }
 
 .contact-page__spread {
-  display: grid;
-  grid-template-columns: minmax(130px, 0.62fr) minmax(0, 1.38fr);
+  padding-block: clamp(54px, 6vw, 108px);
+}
+.contact-page__copy {
+  width: min(53%, 700px);
+}
+.contact-page__identity {
+  display: flex;
   align-items: center;
-  gap: clamp(42px, 7vw, 110px);
-  max-width: 1100px;
-  padding-block: clamp(42px, 8vw, 130px);
+  gap: clamp(22px, 2.5vw, 42px);
 }
 
 .contact-page__portrait {
-  width: min(100%, 268px);
-  justify-self: end;
-  padding: 7px 7px 15px;
-  background: #fdfbf1;
-  border: 1px solid #c0c2ae;
-  box-shadow:
-    0 7px 22px #2739301a,
-    0 1px 2px #27393024;
-  transform: rotate(-2deg);
-}
-
-.contact-page__portrait img {
-  display: block;
-  width: 100%;
+  width: clamp(90px, 9.4vw, 150px);
   height: auto;
-  aspect-ratio: 1894 / 2048;
+  border-radius: 50%;
+  border: 2px solid #faf5e9;
+  outline: 1px solid #4f725d73;
+  outline-offset: 4px;
+  aspect-ratio: 1;
   object-fit: cover;
+  object-position: 50% 39%;
 }
 
 .contact-page h1 {
   margin: 0;
-  font: 400 clamp(4rem, 7.2vw, 7.5rem) / 0.94 var(--serif);
+  font: 400 clamp(3.4rem, 6.8vw, 7.4rem) / 0.94 var(--serif);
   letter-spacing: -0.04em;
 }
 
 .contact-page h1 em {
-  color: #6c654a;
+  color: #38715e;
 }
 
 .contact-page__lead {
   max-width: 44ch;
-  margin: clamp(18px, 2.2vw, 32px) 0 23px;
-  font-size: clamp(1.02rem, 1.22vw, 1.22rem);
+  margin: clamp(27px, 2.6vw, 48px) 0 26px;
+  font-size: clamp(1.08rem, 1.36vw, 1.35rem);
   line-height: 1.6;
   text-wrap: pretty;
 }
@@ -308,15 +379,15 @@
   min-height: 38px;
   padding: 5px 12px;
   gap: 7px;
-  background: #fbfaf08c;
-  border: 1px solid #9ba998;
-  border-radius: 4px;
+  background: #234d40;
+  border: 1px solid #234d40;
+  border-radius: 24px;
   font: inherit;
   font-size: 0.9rem;
-  color: inherit;
+  color: #fffdf5;
 }
 .contact-email button:hover {
-  background: #fffdf5;
+  background: #326951;
 }
 .contact-email__status {
   font-size: 0.9rem;
@@ -326,8 +397,8 @@
 }
 .contact-page__profiles {
   flex-wrap: wrap;
-  gap: 3px 19px;
-  margin-top: 16px;
+  gap: 4px clamp(16px, 1.5vw, 26px);
+  margin-top: 23px;
 }
 .contact-page__profiles a {
   min-height: 36px;
@@ -343,35 +414,64 @@
 }
 .contact-page__support {
   max-width: 64ch;
-  margin-top: 18px;
-  padding-top: 16px;
-  border-top: 1px solid #b5c0ad;
-  color: #536353;
+  margin-top: clamp(25px, 3vw, 52px);
+  padding-top: 22px;
+  border-top: 1px solid #31493957;
+  color: #3f5346;
   font-size: 0.92rem;
   line-height: 1.58;
 }
 
-@media (max-width: 700px) {
+@media (max-aspect-ratio: 3/2) {
   .contact-page::before {
-    inset: 0 0 42%;
-    mask-image: linear-gradient(180deg, #0008 0%, #0006 30%, transparent);
-    background-position: center 45%;
+    background-size: 121% auto;
+    mask-image:
+      linear-gradient(90deg, transparent, #0003 50%, black 67%),
+      linear-gradient(transparent, black 23%, black 77%, transparent);
+    mask-composite: intersect;
+  }
+}
+@media (max-width: 760px), (max-width: 960px) and (orientation: portrait) {
+  .contact-page::before,
+  .river-light {
+    height: clamp(235px, 60vw, 325px);
+    background-position: right center;
+    background-size: cover;
+    mask-image: linear-gradient(180deg, #000 57%, transparent);
+    mask-composite: add;
+  }
+  .river-light {
+    left: 32%;
   }
   .contact-page__spread {
-    grid-template-columns: 1fr;
-    gap: 24px;
-    padding-block: 38px 44px;
-    max-width: 500px;
+    padding-block: 0 40px;
+    max-width: 610px;
+  }
+  .contact-page__copy {
+    width: 100%;
+  }
+  .contact-page__identity {
+    display: block;
   }
   .contact-page__portrait {
-    width: clamp(95px, 24vw, 135px);
-    justify-self: start;
-    padding: 4px 4px 9px;
+    width: clamp(88px, 25vw, 132px);
+    margin: clamp(54px, 14vw, 84px) 6px clamp(34px, 10vw, 52px);
   }
   .contact-page h1 {
-    font-size: clamp(3.65rem, 12vw, 5.3rem);
+    font-size: clamp(3.65rem, 15vw, 5.3rem);
   }
   .contact-page__lead {
-    margin-top: 17px;
+    margin: 17px 0 21px;
+  }
+  .contact-page__profiles {
+    margin-top: 18px;
+    gap: 2px 18px;
+  }
+  .contact-page__support {
+    padding-top: 17px;
+    margin-top: 18px;
+  }
+  .contact-page {
+    align-items: start;
   }
 }

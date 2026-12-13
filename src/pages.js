@@ -1,5 +1,6 @@
 export const pages = {
   home: {
+    image: "/assets/atlas/reef.webp",
     path: "/",
     title: "Ankit Upadhyay · Computer vision for biodiversity",
     description:
@@ -14,7 +15,7 @@ export const pages = {
     load: () => import("./components/NewsSection"),
   },
   publications: {
-    image: "/assets/atlas/daybreak.webp",
+    image: "/assets/atlas/acacia.webp",
     path: "/publications/",
     title: "Publications · Ankit Upadhyay",
     description:
@@ -22,7 +23,7 @@ export const pages = {
     load: () => import("./components/PublicationsSection"),
   },
   contact: {
-    image: "/assets/ankit-portrait.webp",
+    image: "/assets/atlas/river.webp",
     path: "/contact/",
     title: "Contact me · Ankit Upadhyay",
     description:

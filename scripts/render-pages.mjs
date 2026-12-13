@@ -22,8 +22,10 @@ function renderHead(page) {
   const url = site + page.path;
   const title = escape(page.title);
   const description = escape(page.description);
-  const color = ["home", "news"].includes(page.view) ? "#082d35" : "#f4f1e6";
-  const image = page.image ?? "/assets/atlas/open-ocean.webp";
+  const color = { home: "#031b2d", news: "#062e33", publications: "#fdf6e7", contact: "#faf5e9" }[
+    page.view
+  ];
+  const image = page.image;
   return [
     `<title>${title}</title>`,
     `<meta name="description" content="${description}">`,

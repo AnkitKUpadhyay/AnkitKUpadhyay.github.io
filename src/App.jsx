@@ -1,5 +1,16 @@
 import React, { useEffect, useRef, useState } from "react";
-import { Compass, Download, Mail, MapPin, Menu, Pause, Play, X } from "lucide-react";
+import {
+  Download,
+  Mail,
+  MapPin,
+  Menu,
+  Pause,
+  Play,
+  X,
+  Waves,
+  GraduationCap,
+  Github,
+} from "lucide-react";
 import { profile } from "./data/site";
 import { pages } from "./pages";
 
@@ -55,6 +66,7 @@ function Header({ view, paused, toggle }) {
   const home = view === "home";
   useEffect(() => {
     if (!open) return;
+    header.current.querySelector(".site-nav a")?.focus();
     function escape(e) {
       if (e.key === "Escape") {
         setOpen(false);
@@ -72,11 +84,17 @@ function Header({ view, paused, toggle }) {
     };
   }, [open]);
   return (
-    <header ref={header} className="site-header">
+    <header
+      ref={header}
+      className="site-header"
+      onBlur={(event) => {
+        if (open && !event.currentTarget.contains(event.relatedTarget)) setOpen(false);
+      }}
+    >
       <div className="wrap header-inner">
         <a className="brand-home" href="/" aria-label="Ankit Upadhyay, home">
           {home ? (
-            <Compass className="brand-compass" size={25} strokeWidth={1.15} aria-hidden="true" />
+            <Waves className="brand-waves" size={30} strokeWidth={1.5} aria-hidden="true" />
           ) : (
             <img src="/assets/avatar.webp" alt="" width="34" height="34" />
           )}
@@ -147,8 +165,13 @@ function Footer({ view }) {
               Troy, New York
             </span>
             <nav aria-label="Academic profiles">
-              {profile.socials.slice(0, 2).map((link) => (
+              {profile.socials.slice(0, 2).map((link, index) => (
                 <a key={link.href} href={link.href}>
+                  {index === 0 ? (
+                    <GraduationCap size={18} aria-hidden="true" />
+                  ) : (
+                    <Github size={16} aria-hidden="true" />
+                  )}
                   {link.label}
                 </a>
               ))}

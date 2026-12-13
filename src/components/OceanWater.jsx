@@ -2,7 +2,7 @@ import React, { useEffect, useRef } from "react";
 import { compileShader } from "./wildlifeMesh";
 import "../ocean-water.css";
 
-const artUrl = "/assets/atlas/ocean-background.webp";
+const artUrl = "/assets/atlas/reef.webp";
 
 // Each train has a different heading, wavelength and phase velocity. The same
 // spectrum drives the refracted plate, the surface highlights and their light.
@@ -55,7 +55,7 @@ const fragmentSource = `
     float skin = exp(-uv.y * 5.5);
     float sun = 0.1 + 0.9*smoothstep(0.27, 0.96, uv.x + 0.19*(1.0-uv.y));
     vec2 current = vec2(sin(uv.y*7.5 + 0.46*time + sin(uv.x*4.2)), cos(uv.x*8.1 - 0.48*time));
-    vec2 drift = 0.0034*current + slope*(0.011 + 0.012*skin);
+    vec2 drift = (0.0024*current + slope*(0.006 + 0.013*skin)) * (1.0 - smoothstep(0.46,0.86,uv.y));
     vec3 color = texture2D(plate, frame.zw + frame.xy * clamp(uv + drift, 0.002, 0.998)).rgb;
 
     // A moving ridge at the surface gates a shaft of light through the water column.
@@ -189,7 +189,8 @@ function softwareWater(canvas, image) {
       const strips = Math.ceil(h / 4);
       for (let j = 0; j < strips; j++) {
         const y = j / strips;
-        const shift = 0.006 * (Math.sin(y * 13 + t * 0.65) + 0.35 * Math.sin(y * 34 - t * 0.91));
+        const shift =
+          0.006 * (1 - y) * (Math.sin(y * 13 + t * 0.65) + 0.35 * Math.sin(y * 34 - t * 0.91));
         const sourceX = sx + sw * (0.014 + shift);
         ctx.drawImage(
           image,
@@ -300,8 +301,8 @@ export default function OceanWater({ paused }) {
       renderer.resize(canvas.width, canvas.height, [
         x,
         y,
-        (1 - x) * (rect.width < 760 ? 0.84 : 0.67),
-        (1 - y) * 0.46,
+        (1 - x) * (rect.width < 760 ? 0.81 : 0.94),
+        (1 - y) * 0.34,
       ]);
       renderer.draw(time);
     }
