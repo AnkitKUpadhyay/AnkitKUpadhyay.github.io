@@ -12,6 +12,12 @@
   display: flex;
   flex: 1;
 }
+/* Keep text above the ocean when WebKit promotes its canvas on first paint. */
+.landing-layout,
+.view-home .site-footer {
+  position: relative;
+  z-index: 1;
+}
 .view-home .site-header,
 .view-home .site-footer {
   background: transparent;
@@ -337,6 +343,37 @@
   }
   .portal-label {
     font-size: clamp(0.875rem, 3.7vw, 1rem);
+  }
+}
+/* In short windows the stacked portrait and navigation can push the
+   entire introduction below the first screen. */
+@media (max-width: 760px) and (min-aspect-ratio: 9/10) {
+  .landing-layout {
+    grid-template-columns: minmax(0, 1.22fr) minmax(0, 1fr);
+    grid-template-areas: "identity animal" "bio bio" "portals portals";
+    padding-top: 10px;
+    row-gap: 18px;
+  }
+  .landing-identity {
+    grid-area: identity;
+    display: flex;
+    margin-bottom: 0;
+    gap: 3vw;
+  }
+  .portrait-frame {
+    width: 14vw;
+  }
+  .landing h1 {
+    font-size: 7.7vw;
+    line-height: 0.94;
+  }
+  .landing h1 em {
+    display: block;
+    margin-left: 0;
+  }
+  .view-home .ocean-water {
+    height: 54vw;
+    mask-image: linear-gradient(#000 36%, transparent 85%);
   }
 }
 @media (max-width: 600px) {
